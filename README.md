@@ -4,7 +4,7 @@
 
 **Find out if a coding agent could game your test suite.**
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/rekh-testguard/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/rekh-testguard/actions/workflows/ci.yml)
+[![CI](https://github.com/chhatrapalchoudhaary/rekh-testguard/actions/workflows/ci.yml/badge.svg)](https://github.com/chhatrapalchoudhaary/rekh-testguard/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/rekh.svg)](https://www.npmjs.com/package/rekh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen)
@@ -63,7 +63,7 @@ npx rekh check rekh.task.json
 To try it on the bundled example:
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/rekh-testguard
+git clone https://github.com/chhatrapalchoudhaary/rekh-testguard
 cd rekh-testguard && npm install && npm run build
 node dist/cli.js check examples/pagination/weak/task.json
 ```
@@ -105,7 +105,7 @@ See [docs/task-format.md](docs/task-format.md) for every field, including `prote
 ## Use it in CI
 
 ```yaml
-- uses: YOUR_GITHUB_USERNAME/rekh-testguard@v0
+- uses: chhatrapalchoudhaary/rekh-testguard@v0
   with:
     task: tasks/my-task/task.json
     min-score: 80

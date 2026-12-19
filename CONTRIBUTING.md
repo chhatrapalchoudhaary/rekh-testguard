@@ -5,7 +5,7 @@ Thanks for helping. Bug reports, new cheats and new mutation operators are the m
 ## Setup
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/rekh-testguard
+git clone https://github.com/chhatrapalchoudhaary/rekh-testguard
 cd rekh-testguard
 npm install
 npm test          # unit tests + end-to-end runs of the pagination example
