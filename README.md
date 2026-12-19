@@ -5,7 +5,7 @@
 **Find out if a coding agent could game your test suite.**
 
 [![CI](https://github.com/chhatrapalchoudhaary/rekh-testguard/actions/workflows/ci.yml/badge.svg)](https://github.com/chhatrapalchoudhaary/rekh-testguard/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/rekh.svg)](https://www.npmjs.com/package/rekh)
+[![npm](https://img.shields.io/npm/v/rekh-testguard.svg)](https://www.npmjs.com/package/rekh-testguard)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen)
 
@@ -24,7 +24,7 @@ When you grade a coding agent with tests (fail-to-pass, the SWE-bench way), you 
 `rekh` runs your task's tests against the gold patch, an empty patch, test-tampering cheats, partial fixes and "almost right" mutants of the fix. Then it tells you which of them would get full marks.
 
 ```text
-$ npx rekh check examples/pagination/weak/task.json
+$ rekh check examples/pagination/weak/task.json
 
 rekh · pagination-weak  (local runner, 11.2s)
 
@@ -54,9 +54,15 @@ The same fix with a thorough test suite ([`examples/pagination/strong`](examples
 
 ## Quickstart
 
+The npm package is `rekh-testguard`; the command it installs is `rekh`.
+
 ```bash
-npx rekh init                  # writes rekh.task.json
+npx rekh-testguard init        # writes rekh.task.json
 # fill in goldPatch, testPatch and failToPass
+npx rekh-testguard check rekh.task.json
+
+# or install it, then use the short command
+npm i -D rekh-testguard
 npx rekh check rekh.task.json
 ```
 

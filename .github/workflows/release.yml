@@ -25,8 +25,8 @@ jobs:
       - name: Publish to npm (skipped if this version is already on npm)
         run: |
           version=$(node -p "require('./package.json').version")
-          if npm view "rekh@$version" version >/dev/null 2>&1; then
-            echo "rekh@$version is already on npm, skipping publish"
+          if npm view "rekh-testguard@$version" version >/dev/null 2>&1; then
+            echo "rekh-testguard@$version is already on npm, skipping publish"
           else
             npm publish --provenance --access public
           fi

@@ -48,6 +48,6 @@ runs:
       run: |
         report="$RUNNER_TEMP/rekh-report.json"
         echo "report=$report" >> "$GITHUB_OUTPUT"
-        npx --yes "rekh@$REKH_VERSION" check "$REKH_TASK" \
+        npx --yes "rekh-testguard@$REKH_VERSION" check "$REKH_TASK" \
           --runner "$REKH_RUNNER" --min-score "$REKH_MIN" \
           --max-mutants "$REKH_MUTANTS" --json "$report"
