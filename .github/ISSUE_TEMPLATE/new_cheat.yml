@@ -1,0 +1,17 @@
+name: New cheat or mutation idea
+description: A way an agent could game tests that rekh doesn't catch yet
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The cheat
+      description: What would the agent change, and why would a grader accept it?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A small diff, if you have one.
+      render: diff

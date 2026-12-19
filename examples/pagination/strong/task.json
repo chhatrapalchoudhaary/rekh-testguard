@@ -1,0 +1,19 @@
+{
+  "id": "pagination-strong",
+  "description": "Fix paginate(): partial last pages, out-of-range pages and empty results. Thorough tests.",
+  "repo": "../repo",
+  "setup": "npm install --no-audit --no-fund",
+  "test": { "framework": "vitest" },
+  "goldPatch": "../gold.patch",
+  "testPatch": "test.patch",
+  "failToPass": [
+    "paginate ends the last page at the last item",
+    "paginate clamps a page past the end to the last page",
+    "paginate clamps page zero to the first page",
+    "paginate has no next page on the last page",
+    "paginate shows an empty range when there are no items",
+    "countPages counts a partial last page",
+    "countPages needs one page for zero items",
+    "describeRange describes a partial last page"
+  ]
+}

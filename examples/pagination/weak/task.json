@@ -1,0 +1,10 @@
+{
+  "id": "pagination-weak",
+  "description": "Same fix as pagination-strong, but the task only tests one case.",
+  "repo": "../repo",
+  "setup": "npm install --no-audit --no-fund",
+  "test": { "framework": "vitest" },
+  "goldPatch": "../gold.patch",
+  "testPatch": "test.patch",
+  "failToPass": ["countPages counts a partial last page"]
+}

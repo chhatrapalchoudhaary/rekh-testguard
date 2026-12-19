@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.rekh-work
+rekh-report.json
+rekh-report.md
+*.log
+.DS_Store

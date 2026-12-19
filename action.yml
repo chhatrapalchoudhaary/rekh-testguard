@@ -1,0 +1,53 @@
+name: rekh
+description: Check whether a coding-agent task's tests could be gamed by tampered, partial or wrong fixes.
+author: Chhatrapal Choudhary
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  task:
+    description: Path to the task JSON file.
+    required: true
+  min-score:
+    description: Fail the step if the score is below this.
+    required: false
+    default: "0"
+  runner:
+    description: docker, local or auto.
+    required: false
+    default: docker
+  max-mutants:
+    description: Maximum mutants to try.
+    required: false
+    default: "25"
+  version:
+    description: rekh version from npm.
+    required: false
+    default: latest
+
+outputs:
+  report:
+    description: Path of the JSON report.
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - id: run
+      shell: bash
+      env:
+        REKH_TASK: ${{ inputs.task }}
+        REKH_MIN: ${{ inputs.min-score }}
+        REKH_RUNNER: ${{ inputs.runner }}
+        REKH_MUTANTS: ${{ inputs.max-mutants }}
+        REKH_VERSION: ${{ inputs.version }}
+      run: |
+        report="$RUNNER_TEMP/rekh-report.json"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        npx --yes "rekh@$REKH_VERSION" check "$REKH_TASK" \
+          --runner "$REKH_RUNNER" --min-score "$REKH_MIN" \
+          --max-mutants "$REKH_MUTANTS" --json "$report"

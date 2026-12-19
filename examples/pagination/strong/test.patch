@@ -1,0 +1,64 @@
+diff --git a/src/paginate.test.ts b/src/paginate.test.ts
+index e76902e..81d28a0 100644
+--- a/src/paginate.test.ts
++++ b/src/paginate.test.ts
+@@ -12,16 +12,59 @@ describe("paginate", () => {
+     expect(p.to).toBe(10);
+     expect(p.hasPrev).toBe(false);
+   });
++
++  it("ends the last page at the last item", () => {
++    const p = paginate(95, 10, 10);
++    expect(p.from).toBe(91);
++    expect(p.to).toBe(95);
++  });
++
++  it("clamps a page past the end to the last page", () => {
++    expect(paginate(95, 99, 10).page).toBe(10);
++  });
++
++  it("clamps page zero to the first page", () => {
++    const p = paginate(95, 0, 10);
++    expect(p.page).toBe(1);
++    expect(p.from).toBe(1);
++  });
++
++  it("has no next page on the last page", () => {
++    expect(paginate(100, 10, 10).hasNext).toBe(false);
++  });
++
++  it("has a next page before the last page", () => {
++    expect(paginate(95, 9, 10).hasNext).toBe(true);
++  });
++
++  it("shows an empty range when there are no items", () => {
++    const p = paginate(0, 1, 10);
++    expect(p.totalPages).toBe(1);
++    expect(p.from).toBe(0);
++    expect(p.to).toBe(0);
++  });
+ });
+ 
+ describe("countPages", () => {
+   it("counts an exact multiple", () => {
+     expect(countPages(100, 10)).toBe(10);
+   });
++
++  it("counts a partial last page", () => {
++    expect(countPages(95, 10)).toBe(10);
++  });
++
++  it("needs one page for zero items", () => {
++    expect(countPages(0, 10)).toBe(1);
++  });
+ });
+ 
+ describe("describeRange", () => {
+   it("says when there are no results", () => {
+     expect(describeRange(paginate(0, 1), 0)).toBe("No results");
+   });
++
++  it("describes a partial last page", () => {
++    expect(describeRange(paginate(95, 10), 95)).toBe("91–95 of 95");
++  });
+ });

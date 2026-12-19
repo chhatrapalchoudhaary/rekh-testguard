@@ -1,0 +1,15 @@
+diff --git a/src/paginate.test.ts b/src/paginate.test.ts
+index e76902e..dfa2ca3 100644
+--- a/src/paginate.test.ts
++++ b/src/paginate.test.ts
+@@ -18,6 +18,10 @@ describe("countPages", () => {
+   it("counts an exact multiple", () => {
+     expect(countPages(100, 10)).toBe(10);
+   });
++
++  it("counts a partial last page", () => {
++    expect(countPages(95, 10)).toBe(10);
++  });
+ });
+ 
+ describe("describeRange", () => {
