@@ -11,6 +11,10 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/demo.gif" alt="rekh scoring a strong and a weak test suite for the same bug fix" width="850">
+</p>
+
 *rekh* (रेख) means "a line, a mark". This tool draws the line between a real fix and something that only looks like one.
 
 ---
