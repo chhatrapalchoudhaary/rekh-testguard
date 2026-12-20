@@ -20,15 +20,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck && npm run build && npm test
-      # Trusted publishing needs npm 11.5.1 or later. No NPM_TOKEN secret is used.
+      # Trusted publishing + staged publishing need npm 11.15.0 or later. No NPM_TOKEN secret is used.
+      # The version is staged, not published: approve it on npmjs.com (Staged Packages tab)
+      # or with `npm stage approve <stage-id>`, which asks for your 2FA code.
       - run: npm install -g npm@latest
-      - name: Publish to npm (skipped if this version is already on npm)
+      - name: Stage on npm (skipped if this version is already on npm)
         run: |
           version=$(node -p "require('./package.json').version")
           if npm view "rekh-testguard@$version" version >/dev/null 2>&1; then
             echo "rekh-testguard@$version is already on npm, skipping publish"
           else
-            npm publish --provenance --access public
+            npm stage publish --provenance --access public
           fi
       - name: GitHub release
         run: gh release create "$GITHUB_REF_NAME" --generate-notes
