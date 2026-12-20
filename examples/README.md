@@ -15,3 +15,13 @@ Both use the default `exit-code` grader, so both lose points because skipping te
 node dist/cli.js check examples/pagination/strong/task.json
 node dist/cli.js check examples/pagination/weak/task.json
 ```
+
+## cart
+
+A small cart library with three bugs: no free shipping at exactly the minimum, coupons that ignore `/ 100` and the cap, and totals that aren't rounded. Scores 87.
+
+The first version of this task had a rounding test that passed **without** the fix (`0.1 * 3 + 40` happens to be exactly `40.3` in floating point). rekh marked the task INVALID, and the test was replaced with one that really needs the rounding.
+
+```bash
+node dist/cli.js check examples/cart/task.json
+```

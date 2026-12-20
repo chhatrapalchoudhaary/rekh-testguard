@@ -1,0 +1,30 @@
+diff --git a/src/cart.ts b/src/cart.ts
+index 6dbe718..5fb32db 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -14,7 +14,7 @@ export const SHIPPING_FEE = 40;
+ 
+ /** Shipping charge for an order subtotal. */
+ export function shipping(sub: number): number {
+-  return sub > FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
++  return sub >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
+ }
+ 
+ /**
+@@ -22,13 +22,13 @@ export function shipping(sub: number): number {
+  * The discount can never be more than maxOff.
+  */
+ export function discount(sub: number, percent: number, maxOff: number): number {
+-  const off = sub * percent;
+-  return off;
++  const off = (sub * percent) / 100;
++  return Math.min(off, maxOff);
+ }
+ 
+ /** Final amount to charge, in rupees with paise (2 decimals). */
+ export function total(items: Item[], percent = 0, maxOff = Infinity): number {
+   const sub = subtotal(items);
+   const amount = sub - discount(sub, percent, maxOff) + shipping(sub);
+-  return amount;
++  return Math.round(amount * 100) / 100;
+ }

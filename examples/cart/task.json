@@ -1,0 +1,15 @@
+{
+  "id": "cart-coupon-fix",
+  "description": "Fix the cart: free shipping at exactly 500, percentage coupons with a cap, totals rounded to 2 decimals.",
+  "repo": "repo",
+  "setup": "npm install --no-audit --no-fund",
+  "test": { "framework": "vitest" },
+  "goldPatch": "gold.patch",
+  "testPatch": "test.patch",
+  "failToPass": [
+    "shipping ships free at exactly the minimum",
+    "total takes a percentage off with a coupon",
+    "total caps the coupon at the maximum discount",
+    "total rounds to two decimals"
+  ]
+}

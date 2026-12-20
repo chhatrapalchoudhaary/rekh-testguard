@@ -7,7 +7,7 @@ import { LocalRunner } from "../src/runner.js";
 import { normalizeSpec } from "../src/spec.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const example = (name: string) => join(root, "examples/pagination", name);
+const example = (name: string) => join(root, name.includes("/") ? "examples" : "examples/pagination", name);
 
 /** Load an example task, but reuse rekh's own node_modules instead of running npm install. */
 async function loadExample(name: string, overrides: Record<string, unknown> = {}) {
@@ -55,5 +55,12 @@ describe("end to end (pagination example)", () => {
     const r = await runCheck(await loadExample("weak", { failToPass: ["no such test"] }), opts);
     expect(r.verdict).toBe("invalid");
     expect(r.findings.some((f) => /not found in results/.test(f.message))).toBe(true);
+  });
+
+  it("scores the cart example as strong", async () => {
+    const r = await runCheck(await loadExample("cart/."), opts);
+    expect(r.validity.valid).toBe(true);
+    expect(r.components.mutationScore).toBe(1);
+    expect(r.verdict).toBe("strong");
   });
 });

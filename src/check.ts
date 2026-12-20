@@ -63,7 +63,7 @@ export interface Report {
   findings: Finding[];
 }
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 async function pool<T, R>(items: T[], size: number, fn: (item: T, i: number) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);

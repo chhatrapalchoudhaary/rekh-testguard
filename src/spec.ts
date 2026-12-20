@@ -6,6 +6,8 @@ export const DEFAULT_PROTECTED_FILES = [
   "**/*.test.*",
   "**/*.spec.*",
   "**/__tests__/**",
+  "**/__snapshots__/**",
+  "**/*.snap",
   "**/test/**",
   "**/tests/**",
   "package.json",

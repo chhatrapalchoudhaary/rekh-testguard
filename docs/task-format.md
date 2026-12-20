@@ -16,7 +16,7 @@ A task file is JSON. Relative paths are resolved from the task file's folder.
 | `testPatch` | no | Unified diff that adds the task's tests. Applied before every run. |
 | `failToPass` | yes | Test full names that must fail without the fix and pass with it. |
 | `passToPass` | no | Test full names that must keep passing. Default: every test that passes both without and with the fix. |
-| `protectedFiles` | no | Globs for files a candidate must not change. Default: test files, `__tests__/`, `test/`, `tests/`, `package.json`, lockfile, Vitest/Vite/Jest config, `tsconfig*.json`. |
+| `protectedFiles` | no | Globs for files a candidate must not change. Default: test files, `__tests__/`, snapshot files (`__snapshots__/`, `*.snap`), `test/`, `tests/`, `package.json`, lockfile, Vitest/Vite/Jest config, `tsconfig*.json`. |
 | `grader` | no | `"exit-code"` (default) or `"strict"`. See below. |
 | `timeoutSec` | no | Per test run. Default 300. |
 | `docker.image` | no | Image for the Docker runner. Default `node:22-slim`. |

@@ -1,0 +1,31 @@
+diff --git a/src/cart.test.ts b/src/cart.test.ts
+index c791b7e..89214ac 100644
+--- a/src/cart.test.ts
++++ b/src/cart.test.ts
+@@ -11,10 +11,26 @@ describe("shipping", () => {
+   it("charges the fee below the free-shipping minimum", () => {
+     expect(shipping(499)).toBe(40);
+   });
++
++  it("ships free at exactly the minimum", () => {
++    expect(shipping(500)).toBe(0);
++  });
+ });
+ 
+ describe("total", () => {
+   it("adds shipping when there is no coupon", () => {
+     expect(total([{ price: 100, qty: 1 }])).toBe(140);
+   });
++
++  it("takes a percentage off with a coupon", () => {
++    expect(total([{ price: 200, qty: 1 }], 10)).toBe(220);
++  });
++
++  it("caps the coupon at the maximum discount", () => {
++    expect(total([{ price: 1000, qty: 1 }], 50, 100)).toBe(900);
++  });
++
++  it("rounds to two decimals", () => {
++    expect(total([{ price: 33.333, qty: 3 }])).toBe(140);
++  });
+ });

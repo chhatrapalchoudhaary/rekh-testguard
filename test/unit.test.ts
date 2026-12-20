@@ -125,6 +125,7 @@ describe("spec", () => {
     expect(s.testCommand).toContain("vitest run");
     expect(s.grader).toBe("exit-code");
     expect(s.repoIsGit).toBe(false);
+    expect(s.protectedFiles).toContain("**/__snapshots__/**");
   });
 
   it("treats URLs as git repos", () => {
