@@ -1,6 +1,6 @@
 {
   "name": "rekh-testguard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Find out if a coding agent could game your test suite. Fail-to-pass validation, test-tampering cheats, untested-hunk detection and diff-scoped mutation testing for TypeScript/JavaScript tasks.",
   "type": "module",
   "bin": {

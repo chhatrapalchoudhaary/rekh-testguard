@@ -36,7 +36,9 @@ function stripPrefix(p: string): string | null {
 }
 
 export function parsePatch(text: string): FilePatch[] {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  // Split on "\n" only. Hunk body lines keep a trailing "\r" when the patched file
+  // uses CRLF endings, so single-hunk patches rebuilt from them still apply.
+  const rawLines = text.split("\n");
   const files: FilePatch[] = [];
   let current = null as FilePatch | null;
   let hunk = null as Hunk | null;
@@ -47,7 +49,8 @@ export function parsePatch(text: string): FilePatch[] {
     hunk = null;
   };
 
-  for (const line of lines) {
+  for (const raw of rawLines) {
+    const line = hunk && !hunkComplete(hunk) ? raw : raw.replace(/\r$/, "");
     if (line.startsWith("diff --git ")) {
       startFile();
       current!.headerLines.push(line);
@@ -112,6 +115,9 @@ export function singleHunkPatch(file: FilePatch, hunk: Hunk): string {
   return [...(header.length === 2 ? header : fallback), hunk.header, ...hunk.lines, ""].join("\n");
 }
 
+/** Line text without a trailing carriage return (CRLF files). */
+export const stripCR = (s: string): string => (s.endsWith("\r") ? s.slice(0, -1) : s);
+
 export function addedLines(file: FilePatch): AddedLine[] {
   if (!file.newPath) return [];
   const out: AddedLine[] = [];
@@ -119,7 +125,7 @@ export function addedLines(file: FilePatch): AddedLine[] {
     let n = h.newStart;
     for (const l of h.lines) {
       if (l.startsWith("+")) {
-        out.push({ file: file.newPath, line: n, text: l.slice(1) });
+        out.push({ file: file.newPath, line: n, text: stripCR(l.slice(1)) });
         n++;
       } else if (l.startsWith(" ")) {
         n++;

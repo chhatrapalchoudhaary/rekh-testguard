@@ -115,7 +115,7 @@ See [docs/task-format.md](docs/task-format.md) for every field, including `prote
 ## Use it in CI
 
 ```yaml
-- uses: chhatrapalchoudhaary/rekh-testguard@v0.1.1
+- uses: chhatrapalchoudhaary/rekh-testguard@v0.1.2
   with:
     task: tasks/my-task/task.json
     min-score: 80

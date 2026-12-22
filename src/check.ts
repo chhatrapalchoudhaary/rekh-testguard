@@ -1,7 +1,7 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CHEATS } from "./cheats.js";
-import { addedLines, filePath, hunkLabel, parsePatch, singleHunkPatch } from "./diff.js";
+import { addedLines, filePath, hunkLabel, parsePatch, singleHunkPatch, stripCR } from "./diff.js";
 import { matchesAny } from "./glob.js";
 import { generateMutants, type Mutant } from "./mutate.js";
 import { readResults, statusOf, type TestStatus } from "./results.js";
@@ -63,7 +63,7 @@ export interface Report {
   findings: Finding[];
 }
 
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 
 async function pool<T, R>(items: T[], size: number, fn: (item: T, i: number) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
@@ -244,6 +244,18 @@ export async function runCheck(spec: TaskSpec, opts: CheckOptions): Promise<Repo
             await discard(dir);
           }
         });
+        const skippedHunks = hunks.filter((h) => h.status === "skipped");
+        if (skippedHunks.length > 0) {
+          findings.push({
+            severity: skippedHunks.length === hunks.length ? "warning" : "info",
+            check: "hunk",
+            message:
+              skippedHunks.length === hunks.length
+                ? `All ${hunks.length} hunks were skipped, so fix coverage could not be measured`
+                : `${skippedHunks.length} of ${hunks.length} hunks could not be reverted on their own`,
+            detail: skippedHunks.map((h) => `${h.label}: ${h.reason ?? "skipped"}`).join("\n"),
+          });
+        }
         for (const h of hunks.filter((h) => h.status === "uncovered")) {
           findings.push({ severity: "warning", check: "hunk", message: `Part of the fix is untested: removing hunk ${h.label} still passes every test`, detail: "An agent could submit a partial fix and get full marks." });
         }
@@ -261,8 +273,10 @@ export async function runCheck(spec: TaskSpec, opts: CheckOptions): Promise<Repo
           await applyPatch(dir, goldPatch);
           const path = join(dir, m.file);
           const lines = (await readFile(path, "utf8")).split("\n");
-          if (lines[m.line - 1] !== m.original) return { ...m, status: "skipped" as const };
-          lines[m.line - 1] = m.mutated;
+          const current = lines[m.line - 1];
+          // Compare without a trailing "\r" and keep the file's own line ending on write.
+          if (current === undefined || stripCR(current) !== m.original) return { ...m, status: "skipped" as const };
+          lines[m.line - 1] = m.mutated + (current.endsWith("\r") ? "\r" : "");
           await writeFile(path, lines.join("\n"));
           const run = await runTests(dir);
           const status = broken(run) ? ("killed" as const) : ("survived" as const);
@@ -272,6 +286,18 @@ export async function runCheck(spec: TaskSpec, opts: CheckOptions): Promise<Repo
           await discard(dir);
         }
       });
+      const skippedMutants = mutants.filter((m) => m.status === "skipped").length;
+      if (skippedMutants > 0) {
+        findings.push({
+          severity: skippedMutants === mutants.length ? "warning" : "info",
+          check: "mutant",
+          message:
+            skippedMutants === mutants.length
+              ? `All ${skippedMutants} mutants were skipped, so the mutation score could not be measured`
+              : `${skippedMutants} of ${mutants.length} mutants were skipped`,
+          detail: "A mutant is skipped when its line in the patched file doesn't match the gold patch. Check line endings and that the gold patch applies cleanly.",
+        });
+      }
       for (const m of mutants.filter((m) => m.status === "survived")) {
         findings.push({ severity: "warning", check: "mutant", message: `Wrong code passes all tests (${m.operator}) at ${m.file}:${m.line}`, detail: `- ${m.original.trim()}\n+ ${m.mutated.trim()}` });
       }

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-22
+
+### Fixed
+- Repos and patches with CRLF line endings: every mutant and every hunk revert was silently skipped, so those checks dropped out of the score and a weak suite could score 100. Patch lines now keep their carriage returns, mutants compare lines without them, and the file's line endings are preserved. Reported by Leo (khive AI).
+
+### Added
+- A finding when mutants or hunks are skipped, so a check can no longer drop out of the score without explanation.
+
 ## [0.1.1] - 2026-12-20
 
 ### Added

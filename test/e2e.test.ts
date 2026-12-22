@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -62,5 +63,32 @@ describe("end to end (pagination example)", () => {
     expect(r.validity.valid).toBe(true);
     expect(r.components.mutationScore).toBe(1);
     expect(r.verdict).toBe("strong");
+  });
+
+  it("gives the same result when the repo and patches use CRLF line endings", async () => {
+    // Build a CRLF copy of the weak example: CRLF source files, and patch body lines ending
+    // in "\r" exactly as `git diff` writes them for CRLF files.
+    const dir = await mkdtemp(join(tmpdir(), "rekh-crlf-"));
+    await cp(join(root, "examples/pagination"), dir, { recursive: true });
+    const toCRLF = (s: string) => s.replace(/\r\n/g, "\n").replace(/\n/g, "\r\n");
+    for (const f of await readdir(join(dir, "repo/src"))) {
+      const p = join(dir, "repo/src", f);
+      await writeFile(p, toCRLF(await readFile(p, "utf8")));
+    }
+    const crlfPatch = (s: string) =>
+      s
+        .split("\n")
+        .map((l) => (/^[ +-]/.test(l) && !/^(\+\+\+|---) /.test(l) ? l + "\r" : l))
+        .join("\n");
+    for (const p of [join(dir, "gold.patch"), join(dir, "weak/test.patch")]) {
+      await writeFile(p, crlfPatch(await readFile(p, "utf8")));
+    }
+    const raw = JSON.parse(await readFile(join(dir, "weak/task.json"), "utf8"));
+    const spec = normalizeSpec({ ...raw, setup: `ln -s ${join(root, "node_modules")} node_modules` }, join(dir, "weak"));
+    const r = await runCheck(spec, { ...opts, skip: { tamper: true } });
+    expect(r.validity.valid).toBe(true);
+    expect(r.mutants.filter((m) => m.status === "skipped")).toHaveLength(0);
+    expect(r.hunks.map((h) => h.status)).toEqual(["covered", "uncovered"]);
+    expect(r.components.mutationScore).toBeCloseTo(5 / 8);
   });
 });

@@ -65,6 +65,15 @@ describe("diff", () => {
     expect(p).not.toContain("a === b");
   });
 
+  it("keeps CR in hunk lines of a CRLF patch but strips it from added-line text", () => {
+    const patch = "--- a/x.ts\r\n+++ b/x.ts\r\n@@ -1,2 +1,2 @@\r\n const a = 1;\r\n-const b = a == 2;\r\n+const b = a === 2;\r\n";
+    const [file] = parsePatch(patch);
+    expect(file!.newPath).toBe("x.ts");
+    expect(file!.hunks[0]!.lines).toEqual([" const a = 1;\r", "-const b = a == 2;\r", "+const b = a === 2;\r"]);
+    expect(addedLines(file!)).toEqual([{ file: "x.ts", line: 2, text: "const b = a === 2;" }]);
+    expect(singleHunkPatch(file!, file!.hunks[0]!)).toContain("+const b = a === 2;\r\n");
+  });
+
   it("does not mistake a removed '-- ' line for a file header", () => {
     const patch = "--- a/x.sql\n+++ b/x.sql\n@@ -1,2 +1,1 @@\n--- a comment\n select 1;\n";
     const files = parsePatch(patch);
